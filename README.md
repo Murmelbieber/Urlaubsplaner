@@ -38,7 +38,7 @@ Jeder Ort hat dafür einen Ländercode (z.B. `EG`) und eine Währung (z.B. `EGP`
 - Keine Anmeldung: nur im Heimnetz betreiben.
 
 ## Herunterladen
-- Neueste Version als Paket: [Releases](https://github.com/Murmelbieber/urlaubsplaner/releases/latest) → `paeckliste.tar.gz`
+- Neueste Version als ZIP: [urlaubsplaner-main.zip](https://github.com/Murmelbieber/urlaubsplaner/archive/refs/heads/main.zip)
 - Oder mit Git: `git clone https://github.com/Murmelbieber/urlaubsplaner.git`
 
 ## Starten
