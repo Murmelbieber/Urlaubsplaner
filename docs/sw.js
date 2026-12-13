@@ -1,6 +1,6 @@
 // Service Worker: App-Dateien zwischenspeichern, damit die App offline startet und installierbar ist.
 // Bei jeder Änderung an den App-Dateien VERSION erhöhen.
-const VERSION = 'paeckliste-v2.2.0';
+const VERSION = 'paeckliste-v2.3.0';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'core.js', 'logic.js', 'countries.js', 'sources.js', 'seed.json',
   'modules/uebersicht.js', 'modules/packliste.js', 'modules/wetter.js', 'modules/hinweise.js', 'modules/waehrung.js',

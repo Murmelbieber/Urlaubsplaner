@@ -16,15 +16,16 @@ import * as waehrung from './modules/waehrung.js';
 const TRIP_MODULES = { '': uebersicht, packliste, wetter, hinweise, waehrung };
 
 // ---------- Router ----------
-// #/  #/personen  #/orte  #/orte/:id  #/daten  #/reise/:id  #/reise/:id/:modul
+// #/  #/neu  #/personen  #/orte  #/orte/:id  #/daten  #/reise/:id  #/reise/:id/:modul
 async function route() {
   const [, view, id, mod = ''] = location.hash.replace(/^#/, '').split('/');
   $$('[data-nav]', document).forEach((a) => a.classList.toggle('active',
-    a.dataset.nav === (view === 'reise' || !view ? 'reisen' : view)));
+    a.dataset.nav === (view === 'reise' || view === 'neu' || !view ? 'reisen' : view)));
   window.scrollTo(0, 0);
   try {
     if (view === 'personen') return renderPersons();
     if (view === 'daten') return renderData();
+    if (view === 'neu') return renderNewTrip();
     if (view === 'orte') return id ? renderDestination(id) : renderDestinations();
     if (view === 'reise' && id) return await (TRIP_MODULES[mod] ?? uebersicht).render(id);
     return renderHome();
@@ -34,59 +35,118 @@ async function route() {
   }
 }
 
-// ---------- Startseite: neue Reise + Liste ----------
+// ---------- Startseite: meine Reisen ----------
 function renderHome() {
   const today = iso(new Date());
-  const trips = [...state.trips].sort((a, b) => b.start.localeCompare(a.start));
+  const trips = [...state.trips].sort((a, b) => a.start.localeCompare(b.start));
+  const upcoming = trips.filter((t) => t.end >= today);
+  const past = trips.filter((t) => t.end < today).reverse();
+  const row = (t) => {
+    const d = destOf(t);
+    const total = Object.keys(t.checked || {}).filter((k) => t.checked[k]).length;
+    return `<li><a href="#/reise/${esc(t.id)}">
+      <strong>${esc(d?.name ?? 'Gelöschtes Reiseziel')}</strong>
+      <span>${fmtLong(t.start)} – ${fmtLong(t.end)} · ${dayCount(t.start, t.end)} Tage</span>
+      <span class="muted">${t.travellers.map(personName).map(esc).join(', ')}${total ? ` · ${total} gepackt` : ''}</span>
+    </a></li>`;
+  };
+  app.innerHTML = `
+    <section class="card">
+      <div class="trip-head">
+        <h1>Meine Reisen</h1>
+        <a class="btn" href="#/neu">+ Neue Reise</a>
+      </div>
+      ${trips.length ? '' : `
+        <div class="hint">
+          <p><b>Willkommen!</b> Noch keine Reise angelegt. So geht es los:</p>
+          <ol>
+            <li>Auf <b>„+ Neue Reise“</b> tippen.</li>
+            <li>Reiseziel wählen (z.B. Ägypten mit Reisehinweisen, Währung und Packtipps) oder ein neues Ziel anlegen.</li>
+            <li>Datum und Mitreisende eintragen.</li>
+          </ol>
+          <p class="small">Alles wird nur auf diesem Gerät gespeichert. Nichts wird hochgeladen.</p>
+        </div>`}
+      ${upcoming.length ? `<ul class="trips">${upcoming.map(row).join('')}</ul>` : trips.length ? '<p class="muted">Keine anstehenden Reisen.</p>' : ''}
+    </section>
+    ${past.length ? `<section><h2>Vergangene Reisen</h2><ul class="trips">${past.map(row).join('')}</ul></section>` : ''}`;
+}
+
+// ---------- Neue Reise ----------
+function renderNewTrip() {
+  const today = iso(new Date());
+  const dests = [...state.destinations].sort((a, b) => a.name.localeCompare(b.name, 'de'));
   app.innerHTML = `
     <section class="card">
       <h1>Neue Reise</h1>
-      ${state.persons.length ? '' : `<p class="hint">Lege zuerst unter <a href="#/personen">Personen</a> an, wer mitreisen kann.</p>`}
       <form id="newTrip" class="grid">
-        <label>Reiseziel
+        <label class="span">Reiseziel
           <select name="destinationId" required>
-            ${state.destinations.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}${d.place ? ' – ' + esc(d.place) : ''}</option>`).join('')}
+            <option value="" selected disabled>Reiseziel wählen …</option>
+            ${dests.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}${d.place ? ' – ' + esc(d.place) : ''}</option>`).join('')}
           </select>
         </label>
-        <label>Abreise <input type="date" name="start" required value="${addDays(today, 7)}"></label>
-        <label>Rückreise <input type="date" name="end" required value="${addDays(today, 14)}"></label>
+        <div class="span" id="destInfo"></div>
+        <p class="span small muted" style="margin:0">Ziel nicht dabei? <a href="#/orte/neu">Neues Reiseziel anlegen</a></p>
+        <label>Abreise <input type="date" name="start" required min="${addDays(today, -365)}"></label>
+        <label>Rückreise <input type="date" name="end" required></label>
         <fieldset class="span">
           <legend>Wer reist mit?</legend>
-          <div class="chips">
-            ${state.persons.map((p) => `<label class="chip"><input type="checkbox" name="who" value="${esc(p.id)}" checked> ${esc(p.name)}${p.kind === 'kind' ? ' <small>(Kind)</small>' : ''}</label>`).join('') || '<span class="muted">Noch keine Personen.</span>'}
+          <div class="chips" id="who">${personChips()}</div>
+          <div class="row" style="margin-top:.5rem">
+            <input id="newPerson" placeholder="Name hinzufügen" aria-label="Name einer mitreisenden Person">
+            <select id="newKind" aria-label="Alter"><option value="erwachsen">Erwachsen</option><option value="kind">Kind</option></select>
+            <button type="button" class="btn ghost" id="addPerson">+</button>
           </div>
         </fieldset>
         <div class="span actions">
-          <a href="#/orte/neu" class="btn ghost">+ Neuen Ort hinzufügen</a>
-          <button class="btn" ${state.persons.length ? '' : 'disabled'}>Reise anlegen</button>
+          <a href="#/" class="btn ghost">Abbrechen</a>
+          <button class="btn">Reise anlegen</button>
         </div>
       </form>
-    </section>
-    <section>
-      <h2>Meine Reisen</h2>
-      ${trips.length ? `<ul class="trips">${trips.map((t) => {
-        const d = destOf(t);
-        const total = Object.keys(t.checked || {}).filter((k) => t.checked[k]).length;
-        return `<li><a href="#/reise/${esc(t.id)}">
-          <strong>${esc(d?.name ?? 'Gelöschter Ort')}</strong>
-          <span>${fmtLong(t.start)} – ${fmtLong(t.end)} · ${dayCount(t.start, t.end)} Tage</span>
-          <span class="muted">${t.travellers.map(personName).map(esc).join(', ')}${total ? ` · ${total} gepackt` : ''}</span>
-        </a></li>`;
-      }).join('')}</ul>` : '<p class="muted">Noch keine Reisen geplant.</p>'}
     </section>`;
 
-  $('#newTrip').addEventListener('submit', async (e) => {
+  const form = $('#newTrip');
+  form.destinationId.addEventListener('change', () => {
+    const d = state.destinations.find((x) => x.id === form.destinationId.value);
+    $('#destInfo').innerHTML = d ? `<div class="hint small">
+      <b>${esc(d.name)}</b>${d.place ? ` · ${esc(d.place)}` : ''}${d.currency ? ` · Währung ${esc(d.currency)}` : ''}
+      ${d.notes ? `<br>${esc(d.notes)}` : ''}</div>` : '';
+  });
+  form.start.addEventListener('change', () => {
+    form.end.min = form.start.value;
+    if (!form.end.value || form.end.value < form.start.value) form.end.value = addDays(form.start.value, 7);
+  });
+  const addPerson = async () => {
+    const name = $('#newPerson').value.trim();
+    if (!name) return;
+    const checked = new Set($$('#who input:checked').map((x) => x.value));
+    const p = await save('persons', { name, kind: $('#newKind').value });
+    checked.add(p.id);
+    $('#who').innerHTML = personChips(checked);
+    $('#newPerson').value = '';
+    $('#newPerson').focus();
+  };
+  $('#addPerson').addEventListener('click', addPerson);
+  $('#newPerson').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPerson(); } });
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
+    const f = new FormData(form);
     const travellers = f.getAll('who');
-    if (!travellers.length) return toast('Bitte mindestens eine Person auswählen.');
+    if (!travellers.length) return toast('Bitte mindestens eine Person auswählen oder hinzufügen.');
     if (f.get('end') < f.get('start')) return toast('Die Rückreise liegt vor der Abreise.');
     const trip = await save('trips', {
       destinationId: f.get('destinationId'), start: f.get('start'), end: f.get('end'),
       travellers, checked: {}, assign: {}, custom: [],
     });
+    toast('Reise gespeichert');
     location.hash = `#/reise/${trip.id}`;
   });
+}
+
+function personChips(checked) {
+  return state.persons.map((p) => `<label class="chip"><input type="checkbox" name="who" value="${esc(p.id)}" ${!checked || checked.has(p.id) ? 'checked' : ''}> ${esc(p.name)}${p.kind === 'kind' ? ' <small>(Kind)</small>' : ''}</label>`).join('')
+    || '<span class="muted small">Noch niemand. Unten Namen hinzufügen.</span>';
 }
 
 // ---------- Personen ----------
@@ -142,13 +202,14 @@ function renderPersons() {
 function renderDestinations() {
   app.innerHTML = `
     <section class="card">
-      <h1>Orte</h1>
+      <h1>Reiseziele</h1>
+      <p class="muted">Vorlagen mit Infos, Packtipps, Land und Währung. Bei einer neuen Reise wählst du eines davon aus.</p>
       <ul class="trips">
         ${state.destinations.map((d) => `<li><a href="#/orte/${esc(d.id)}">
           <strong>${esc(d.name)}</strong><span>${esc(d.place || '')}</span>
           <span class="muted">${(d.tags || []).map((t) => esc(TAGS[t] || t)).join(' · ')}</span></a></li>`).join('')}
       </ul>
-      <div class="actions"><a class="btn" href="#/orte/neu">+ Neuen Ort hinzufügen</a></div>
+      <div class="actions"><a class="btn" href="#/orte/neu">+ Neues Reiseziel</a></div>
     </section>`;
 }
 
@@ -156,7 +217,7 @@ function renderDestination(id) {
   const isNew = id === 'neu';
   const d = isNew ? { name: '', place: '', lat: null, lon: null, country: '', currency: '', tags: ['ausland'], notes: '', moneyNotes: '', items: [] }
     : structuredClone(state.destinations.find((x) => x.id === id));
-  if (!d) { app.innerHTML = '<p>Ort nicht gefunden.</p>'; return; }
+  if (!d) { app.innerHTML = '<p>Reiseziel nicht gefunden.</p>'; return; }
 
   const itemRows = () => d.items.map((it, i) => `
     <li class="row">
@@ -168,7 +229,7 @@ function renderDestination(id) {
 
   app.innerHTML = `
     <section class="card">
-      <h1>${isNew ? 'Neuer Ort' : esc(d.name)}</h1>
+      <h1>${isNew ? 'Neues Reiseziel' : esc(d.name)}</h1>
       <form id="destForm" class="grid">
         <label class="span">Ort suchen
           <div class="row"><input id="geoQuery" placeholder="z.B. Mallorca, Lissabon, Zermatt" value="${esc(isNew ? '' : d.place || d.name)}"><button type="button" class="btn ghost" id="geoBtn">Suchen</button></div>
@@ -190,7 +251,7 @@ function renderDestination(id) {
           <div class="row"><input id="newItem" placeholder="z.B. Schnorchelset"><button type="button" class="btn ghost" id="addItem">+ Gegenstand</button></div>
         </fieldset>
         <div class="span actions">
-          ${isNew ? '' : '<button type="button" class="btn danger" id="delDest">Ort löschen</button>'}
+          ${isNew ? '' : '<button type="button" class="btn danger" id="delDest">Reiseziel löschen</button>'}
           <button class="btn">Speichern</button>
         </div>
       </form>
@@ -258,8 +319,8 @@ function renderDestination(id) {
       tags: f.getAll('tags'), notes: f.get('notes').trim(), moneyNotes: f.get('moneyNotes').trim(),
       items: d.items.filter((i) => i.name.trim()),
     });
-    toast('Ort gespeichert');
-    location.hash = isNew ? '#/' : `#/orte/${saved.id}`;
+    toast('Reiseziel gespeichert');
+    location.hash = isNew ? '#/neu' : `#/orte/${saved.id}`;
     if (!isNew) route();
   });
   $('#delDest')?.addEventListener('click', async () => {
