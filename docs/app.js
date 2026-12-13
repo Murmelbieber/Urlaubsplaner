@@ -2,7 +2,11 @@
 // Die Module einer Reise (Packliste, Wetter, Reisehinweise, Währung …) liegen in ./modules.
 import { TAGS, CATEGORIES, dayCount, addDays, iso } from './logic.js';
 import { CURRENCY_BY_COUNTRY } from './countries.js';
-import { app, state, esc, $, $$, fmtLong, toast, api, save, remove, personName, destOf } from './core.js';
+import {
+  app, state, esc, $, $$, fmtLong, fmtStamp, toast, save, remove, personName, destOf, loadState, replaceState, exportState,
+  homeCurrency, setHomeCurrency,
+} from './core.js';
+import { HOME_CURRENCIES } from './countries.js';
 import * as uebersicht from './modules/uebersicht.js';
 import * as packliste from './modules/packliste.js';
 import * as wetter from './modules/wetter.js';
@@ -12,7 +16,7 @@ import * as waehrung from './modules/waehrung.js';
 const TRIP_MODULES = { '': uebersicht, packliste, wetter, hinweise, waehrung };
 
 // ---------- Router ----------
-// #/  #/personen  #/orte  #/orte/:id  #/reise/:id  #/reise/:id/:modul
+// #/  #/personen  #/orte  #/orte/:id  #/daten  #/reise/:id  #/reise/:id/:modul
 async function route() {
   const [, view, id, mod = ''] = location.hash.replace(/^#/, '').split('/');
   $$('[data-nav]', document).forEach((a) => a.classList.toggle('active',
@@ -20,6 +24,7 @@ async function route() {
   window.scrollTo(0, 0);
   try {
     if (view === 'personen') return renderPersons();
+    if (view === 'daten') return renderData();
     if (view === 'orte') return id ? renderDestination(id) : renderDestinations();
     if (view === 'reise' && id) return await (TRIP_MODULES[mod] ?? uebersicht).render(id);
     return renderHome();
@@ -265,7 +270,73 @@ function renderDestination(id) {
   });
 }
 
+// ---------- Daten: Sicherung, Import, Einstellungen ----------
+function renderData() {
+  const last = localStorage.getItem('paeckliste:letzteSicherung');
+  app.innerHTML = `
+    <section class="card">
+      <h1>Daten</h1>
+      <p>Alle Reisen, Personen und Orte liegen <b>nur auf diesem Gerät</b> im Browser. Nichts wird hochgeladen.
+      Mach ab und zu eine Sicherung, besonders bevor du Browserdaten löschst oder das Handy wechselst.</p>
+      <p class="muted small">${state.trips.length} Reisen · ${state.persons.length} Personen · ${state.destinations.length} Orte
+        · letzte Sicherung: ${last ? fmtStamp(last) : 'noch keine'}</p>
+      <div class="actions left">
+        <button class="btn" id="export">Sicherung herunterladen</button>
+        <label class="btn ghost file">Sicherung laden <input type="file" id="import" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="muted small">Eine Sicherung ist eine JSON-Datei. Damit kannst du die Daten auch auf ein anderes Gerät übertragen.
+        Auch die <code>db.json</code> der Server-Version (v1/v2) lässt sich hier laden.</p>
+    </section>
+    <section class="card">
+      <h2>Einstellungen</h2>
+      <label>Heimwährung für Umrechnungen
+        <select id="homeCur">${HOME_CURRENCIES.map((c) => `<option ${c === homeCurrency() ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      </label>
+    </section>
+    <section class="card">
+      <h2>Zurücksetzen</h2>
+      <p class="muted">Löscht alle Reisen und Personen auf diesem Gerät und stellt die mitgelieferten Orte wieder her.</p>
+      <div class="actions left"><button class="btn danger" id="reset">Alles löschen</button></div>
+    </section>`;
+
+  $('#export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(exportState(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `paeckliste-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    localStorage.setItem('paeckliste:letzteSicherung', new Date().toISOString());
+    renderData();
+  });
+  $('#import').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!['persons', 'destinations', 'trips'].every((k) => Array.isArray(data[k]))) throw new Error('Das ist keine Päckliste-Sicherung.');
+      if (!confirm(`Sicherung mit ${data.trips.length} Reisen und ${data.persons.length} Personen laden? Die Daten auf diesem Gerät werden ersetzt.`)) return;
+      replaceState(data);
+      toast('Sicherung geladen');
+      location.hash = '#/';
+    } catch (err) {
+      toast('Laden fehlgeschlagen: ' + err.message);
+    }
+  });
+  $('#homeCur').addEventListener('change', (e) => { setHomeCurrency(e.target.value); toast('Gespeichert'); });
+  $('#reset').addEventListener('click', async () => {
+    if (!confirm('Wirklich alle Daten auf diesem Gerät löschen?')) return;
+    replaceState(await fetch('seed.json').then((r) => r.json()));
+    location.hash = '#/';
+  });
+}
+
 // ---------- Start ----------
-Object.assign(state, await api('GET', 'state'));
+await loadState();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service Worker:', err));
+}
 window.addEventListener('hashchange', route);
 route();

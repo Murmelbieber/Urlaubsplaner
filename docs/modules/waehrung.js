@@ -1,9 +1,10 @@
 // Modul Währung: Live-Kurs, Umrechner in beide Richtungen und Hinweise zu Bargeld und Karte.
 import { convert, niceAmounts } from '../logic.js';
 import { CURRENCY_NAMES, HOME_CURRENCIES } from '../countries.js';
-import { app, esc, $, fmtStamp, api, homeCurrency, setHomeCurrency, tripContext, tripHeader, loading } from '../core.js';
+import { exchangeRates } from '../sources.js';
+import { app, esc, $, fmtStamp, homeCurrency, setHomeCurrency, tripContext, tripHeader, loading } from '../core.js';
 
-export const fetchRates = (base) => api('GET', `kurse/${encodeURIComponent(base)}`);
+export const fetchRates = (base) => exchangeRates(base);
 const name = (c) => (CURRENCY_NAMES[c] ? `${CURRENCY_NAMES[c]} (${c})` : c);
 export const money = (x, c) => (x == null ? '–' : new Intl.NumberFormat('de-CH', {
   style: 'currency', currency: c, minimumFractionDigits: 0, maximumFractionDigits: x >= 100 ? 0 : 2,

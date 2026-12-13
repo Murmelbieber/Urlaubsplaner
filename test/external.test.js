@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeHtml, createAA, createFx, createCache } from '../lib/external.js';
-import { convert, niceAmounts } from '../public/logic.js';
+import { sanitizeHtml, createAA, createFx, createCache } from '../docs/sources.js';
+import { convert, niceAmounts } from '../docs/logic.js';
 
 const res = (body, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => body });
 

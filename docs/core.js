@@ -20,27 +20,59 @@ export function toast(msg) {
   toast.t = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-export async function api(method, path, body) {
-  const r = await fetch('/api/' + path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Fehler ${r.status}`);
-  return r.status === 204 ? null : r.json();
+// ---------- Daten auf dem Gerät ----------
+// Alles liegt in localStorage unter einem Schlüssel. Beim ersten Start kommen die mitgelieferten Orte aus seed.json.
+const KEY = 'paeckliste:daten';
+const COLLECTIONS = ['persons', 'destinations', 'trips'];
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ persons: state.persons, destinations: state.destinations, trips: state.trips }));
+  } catch (err) {
+    toast('Speichern fehlgeschlagen: ' + err.message);
+    throw err;
+  }
 }
 
+export async function loadState() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(KEY)); } catch { /* beschädigt: neu anfangen */ }
+  if (!data) {
+    data = await fetch('seed.json').then((r) => r.json());
+    replaceState(data);
+  } else {
+    for (const c of COLLECTIONS) state[c] = Array.isArray(data[c]) ? data[c] : [];
+  }
+  // Den Browser bitten, die Daten nicht bei Platzmangel zu löschen
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+// Alle Daten ersetzen (Import, Zurücksetzen)
+export function replaceState(data) {
+  for (const c of COLLECTIONS) state[c] = Array.isArray(data?.[c]) ? data[c] : [];
+  persist();
+}
+
+export const exportState = () => ({
+  app: 'paeckliste', version: 2, exportedAt: new Date().toISOString(),
+  persons: state.persons, destinations: state.destinations, trips: state.trips,
+});
+
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
 export async function save(coll, obj) {
-  const saved = obj.id ? await api('PUT', `${coll}/${obj.id}`, obj) : await api('POST', coll, obj);
   const list = state[coll];
-  const i = list.findIndex((x) => x.id === saved.id);
+  const i = obj.id ? list.findIndex((x) => x.id === obj.id) : -1;
+  const saved = i >= 0 ? { ...obj, id: list[i].id, createdAt: list[i].createdAt }
+    : { ...obj, id: obj.id || newId(), createdAt: new Date().toISOString() };
   if (i >= 0) list[i] = saved; else list.push(saved);
+  persist();
   return saved;
 }
 
 export async function remove(coll, id) {
-  await api('DELETE', `${coll}/${id}`);
   state[coll] = state[coll].filter((x) => x.id !== id);
+  persist();
 }
 
 export const personName = (id) => state.persons.find((p) => p.id === id)?.name ?? 'Unbekannt';
@@ -58,6 +90,7 @@ export const MODULES = [
   { id: 'wetter', label: 'Wetter', icon: '🌤️', ready: true },
   { id: 'hinweise', label: 'Reisehinweise', icon: '🛂', ready: true },
   { id: 'waehrung', label: 'Währung', icon: '💱', ready: true },
+  { id: 'teilen', label: 'Teilen', icon: '👥', ready: false, text: 'Reise mit Mitreisenden teilen und gemeinsam abhaken (braucht einen Server).' },
   { id: 'elefand', label: 'Elefand', icon: '📝', ready: false, text: 'Registrierung in der Krisenvorsorgeliste mit vorausgefüllten Reisedaten.' },
   { id: 'warnungen', label: 'Örtliche Warnungen', icon: '⚠️', ready: false, text: 'Unwetter- und Sicherheitswarnungen, laufend aktualisiert während der Reise, mit Benachrichtigung.' },
   { id: 'knigge', label: 'Knigge', icon: '🤝', ready: false, text: 'Kleidung, Trinkgeld, Fotografieren, Verhalten als Paar, Religion und Feiertage.' },

@@ -24,6 +24,12 @@ small { font-weight: normal; }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; text-decoration: none; color: var(--ink); font-size: 1.15rem; }
 nav { display: flex; gap: .25rem; }
 nav a { text-decoration: none; color: var(--muted); padding: .35rem .7rem; border-radius: 999px; }
+@media (max-width: 480px) {
+  .brand span { display: none; }
+  .top { padding: .6rem .6rem; gap: .4rem; }
+  nav a { padding: .3rem .5rem; font-size: .95rem; }
+}
+label.btn.file { display: inline-block; flex-direction: row; }
 nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
 main { max-width: 860px; margin: 0 auto; padding: 1rem; }
@@ -155,8 +161,8 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 .fx th { color: var(--muted); font-weight: 600; font-size: .85rem; }
 .tips { padding-left: 1.2rem; margin: .4rem 0 0; }
 
-#toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, 150%); background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: 10px; transition: transform .25s; z-index: 10; }
-#toast.show { transform: translate(-50%, 0); }
+#toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, 150%); background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: 10px; transition: transform .25s, opacity .25s; z-index: 10; opacity: 0; visibility: hidden; }
+#toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 @media print {
   .top, .no-print, .days, #toast, select, .modules { display: none !important; }

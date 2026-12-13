@@ -1,5 +1,6 @@
 // Modul Reisehinweise: Reise- und Sicherheitshinweise des Auswärtigen Amts für das Zielland.
-import { app, esc, $, $$, fmtStamp, api, tripContext, tripHeader, loading } from '../core.js';
+import { app, esc, $, $$, fmtStamp, tripContext, tripHeader, loading } from '../core.js';
+import { travelAdvice } from '../sources.js';
 
 // Einstufung als Kurztext für Übersicht und Banner
 export function adviceLevel(a) {
@@ -10,7 +11,11 @@ export function adviceLevel(a) {
   return { cls: 'ok', text: 'Keine Reisewarnung' };
 }
 
-export const fetchAdvice = (country) => api('GET', `reisehinweise/${encodeURIComponent(country)}`);
+export async function fetchAdvice(country) {
+  const a = await travelAdvice(country);
+  if (!a) throw new Error('Für dieses Land gibt es keine Hinweise');
+  return a;
+}
 
 export async function render(id) {
   const ctx = tripContext(id);
@@ -29,7 +34,9 @@ export async function render(id) {
   try {
     a = await fetchAdvice(dest.country);
   } catch (err) {
-    app.innerHTML = `${tripHeader(ctx, 'hinweise')}<section class="card"><p class="error">Reisehinweise nicht verfügbar: ${esc(err.message)}</p></section>`;
+    app.innerHTML = `${tripHeader(ctx, 'hinweise')}<section class="card"><p class="error">Reisehinweise nicht verfügbar: ${esc(err.message)}</p>
+      <div class="actions left"><a class="btn ghost" href="https://www.auswaertiges-amt.de/" target="_blank" rel="noopener">Reisehinweise beim Auswärtigen Amt</a>
+      <a class="btn ghost" href="https://www.eda.admin.ch/eda/de/home/vertretungen-und-reisehinweise.html" target="_blank" rel="noopener">Reisehinweise EDA (Schweiz)</a></div></section>`;
     return;
   }
 
