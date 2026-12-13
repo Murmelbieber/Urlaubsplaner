@@ -1,0 +1,9 @@
+services:
+  paeckliste:
+    build: .
+    container_name: paeckliste
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data

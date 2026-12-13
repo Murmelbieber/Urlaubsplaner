@@ -1,0 +1,76 @@
+{
+  "persons": [],
+  "trips": [],
+  "destinations": [
+    {
+      "id": "aegypten",
+      "name": "Ägypten",
+      "place": "Hurghada, Rotes Meer",
+      "lat": 27.2579,
+      "lon": 33.8116,
+      "country": "EG",
+      "currency": "EGP",
+      "tags": [
+        "ausland",
+        "ausserhalb-eu",
+        "strand",
+        "sonne",
+        "wueste",
+        "kultur",
+        "schnorcheln",
+        "adapter",
+        "muecken"
+      ],
+      "notes": "Steckdosen Typ C/F (230 V): Schweizer Stecker Typ J passen nicht, Adapter mitnehmen. Leitungswasser nicht trinken. Für Tempel und Moscheen Schultern und Knie bedecken. Einreise: Reisepass (mind. 6 Monate gültig) und Visum (e-Visa oder bei Ankunft).",
+      "items": [
+        {
+          "name": "Visum / e-Visa (ausgedruckt)",
+          "cat": "Dokumente",
+          "scope": "person"
+        },
+        {
+          "name": "Kopie vom Reisepass",
+          "cat": "Dokumente",
+          "scope": "person"
+        },
+        {
+          "name": "US-Dollar oder Euro in kleinen Scheinen (Visum, Trinkgeld)",
+          "cat": "Dokumente",
+          "scope": "shared"
+        },
+        {
+          "name": "Leichtes Tuch / Schal für Moscheen",
+          "cat": "Kleidung",
+          "scope": "person",
+          "adultsOnly": true
+        },
+        {
+          "name": "Lange, luftige Kleidung für Tempelbesuche",
+          "cat": "Kleidung",
+          "scope": "person"
+        },
+        {
+          "name": "Badeschuhe (Korallen, Seeigel)",
+          "cat": "Strand & Freizeit",
+          "scope": "person"
+        },
+        {
+          "name": "Elektrolytpulver",
+          "cat": "Gesundheit",
+          "scope": "shared"
+        },
+        {
+          "name": "Feuchttücher",
+          "cat": "Hygiene",
+          "scope": "shared"
+        },
+        {
+          "name": "Staubschutz für Kamera / Handy (Wüstenausflug)",
+          "cat": "Technik",
+          "scope": "shared"
+        }
+      ],
+      "moneyNotes": "Bargeld (Ägyptische Pfund) für Trinkgeld (Bakschisch), Taxis, Märkte und kleine Läden; kleine Scheine sind Gold wert. Kreditkarten gehen in Hotels, Restaurants und grösseren Geschäften. Geldautomaten gibt es in den Touristenorten. Auf Märkten wird gehandelt. US-Dollar oder Euro in kleinen Scheinen für das Visum bei Ankunft und als Reserve."
+    }
+  ]
+}

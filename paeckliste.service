@@ -1,0 +1,14 @@
+[Unit]
+Description=Päckliste
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/paeckliste
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8080 DATA_DIR=/var/lib/paeckliste
+StateDirectory=paeckliste
+DynamicUser=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
