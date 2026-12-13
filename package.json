@@ -1,12 +1,18 @@
 {
   "name": "paeckliste",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Reise-App: Packliste, Wetter, Reisehinweise und Währung pro Reise",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:offline": "node scripts/build-offline.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
 }

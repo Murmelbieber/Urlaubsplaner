@@ -51,8 +51,10 @@ Jeder Ort hat dafür einen Ländercode (z.B. `EG`) und eine Währung (z.B. `EGP`
 - `server.js`: optionaler Mini-Webserver, falls man die App im Heimnetz statt über GitHub Pages betreiben will
 
 ## Herunterladen
-- Als ZIP: [urlaubsplaner-main.zip](https://github.com/Murmelbieber/urlaubsplaner/archive/refs/heads/main.zip)
-- Oder mit Git: `git clone https://github.com/Murmelbieber/urlaubsplaner.git`
+- **Offline-Datei:** [paeckliste-offline.html](https://murmelbieber.github.io/urlaubsplaner/paeckliste-offline.html) herunterladen (Rechtsklick → „Speichern unter“) und im Browser öffnen. Eine einzige Datei, läuft ohne Internet, ohne Installation und ohne Server. Daten bleiben im Browser auf dem Gerät.
+- **Quellcode als ZIP:** [urlaubsplaner-main.zip](https://github.com/Murmelbieber/urlaubsplaner/archive/refs/heads/main.zip) oder `git clone https://github.com/Murmelbieber/urlaubsplaner.git`
+
+Die Offline-Datei wird mit `npm install && npm run build:offline` aus `docs/` neu gebaut.
 
 ## Selbst betreiben (optional)
 GitHub Pages: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/docs`.

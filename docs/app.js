@@ -3,7 +3,7 @@
 import { TAGS, CATEGORIES, dayCount, addDays, iso } from './logic.js';
 import { CURRENCY_BY_COUNTRY } from './countries.js';
 import {
-  app, state, esc, $, $$, fmtLong, fmtStamp, toast, save, remove, personName, destOf, loadState, replaceState, exportState,
+  app, state, esc, $, $$, fmtLong, fmtStamp, toast, save, remove, personName, destOf, loadState, loadSeed, replaceState, exportState,
   homeCurrency, setHomeCurrency,
 } from './core.js';
 import { HOME_CURRENCIES } from './countries.js';
@@ -284,6 +284,8 @@ function renderData() {
         <button class="btn" id="export">Sicherung herunterladen</button>
         <label class="btn ghost file">Sicherung laden <input type="file" id="import" accept=".json,application/json" hidden></label>
       </div>
+      ${location.protocol === 'file:' ? '' : `<p><a href="paeckliste-offline.html" download>Päckliste als Datei herunterladen</a>
+        <span class="muted small">(eine HTML-Datei, läuft ohne Internet und ohne Installation im Browser)</span></p>`}
       <p class="muted small">Eine Sicherung ist eine JSON-Datei. Damit kannst du die Daten auch auf ein anderes Gerät übertragen.
         Auch die <code>db.json</code> der Server-Version (v1/v2) lässt sich hier laden.</p>
     </section>
@@ -328,7 +330,7 @@ function renderData() {
   $('#homeCur').addEventListener('change', (e) => { setHomeCurrency(e.target.value); toast('Gespeichert'); });
   $('#reset').addEventListener('click', async () => {
     if (!confirm('Wirklich alle Daten auf diesem Gerät löschen?')) return;
-    replaceState(await fetch('seed.json').then((r) => r.json()));
+    replaceState(await loadSeed());
     location.hash = '#/';
   });
 }

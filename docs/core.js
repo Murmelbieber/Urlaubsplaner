@@ -34,11 +34,14 @@ function persist() {
   }
 }
 
+// Mitgelieferte Orte: in der Offline-Datei eingebettet, sonst aus seed.json
+export const loadSeed = async () => (globalThis.__SEED__ ? structuredClone(globalThis.__SEED__) : fetch('seed.json').then((r) => r.json()));
+
 export async function loadState() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem(KEY)); } catch { /* beschädigt: neu anfangen */ }
   if (!data) {
-    data = await fetch('seed.json').then((r) => r.json());
+    data = await loadSeed();
     replaceState(data);
   } else {
     for (const c of COLLECTIONS) state[c] = Array.isArray(data[c]) ? data[c] : [];
