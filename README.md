@@ -2,7 +2,7 @@
 
 Reise-App für die ganze Familie. Pro Reise gibt es eine Übersicht und mehrere Module; die Packliste ist eines davon.
 
-**Direkt nutzen:** https://murmelbieber.github.io/urlaubsplaner/
+**Direkt nutzen:** https://murmelbieber.github.io/Urlaubsplaner/
 
 Die App läuft komplett im Browser und speichert alle Daten **nur auf dem Gerät**. Sie funktioniert auch offline (zuletzt geladene Wetterdaten, Reisehinweise und Kurse bleiben verfügbar).
 
@@ -51,13 +51,13 @@ Jeder Ort hat dafür einen Ländercode (z.B. `EG`) und eine Währung (z.B. `EGP`
 - `server.js`: optionaler Mini-Webserver, falls man die App im Heimnetz statt über GitHub Pages betreiben will
 
 ## Herunterladen
-- **Offline-Datei:** [paeckliste-offline.html](https://murmelbieber.github.io/urlaubsplaner/paeckliste-offline.html) herunterladen (Rechtsklick → „Speichern unter“) und im Browser öffnen. Eine einzige Datei, läuft ohne Internet, ohne Installation und ohne Server. Daten bleiben im Browser auf dem Gerät.
+- **Offline-Datei:** [paeckliste-offline.html](https://murmelbieber.github.io/Urlaubsplaner/docs/paeckliste-offline.html) herunterladen (Rechtsklick → „Speichern unter“) und im Browser öffnen. Eine einzige Datei, läuft ohne Internet, ohne Installation und ohne Server. Daten bleiben im Browser auf dem Gerät.
 - **Quellcode als ZIP:** [urlaubsplaner-main.zip](https://github.com/Murmelbieber/urlaubsplaner/archive/refs/heads/main.zip) oder `git clone https://github.com/Murmelbieber/urlaubsplaner.git`
 
 Die Offline-Datei wird mit `npm install && npm run build:offline` aus `docs/` neu gebaut.
 
 ## Selbst betreiben (optional)
-GitHub Pages: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/docs`.
+GitHub Pages: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/` (root). Die `index.html` im Hauptordner leitet nach `docs/` weiter; Ordner `/docs` geht genauso.
 Node 20+: `PORT=8080 node server.js` · Docker: `docker compose up -d --build`
 Für Installation und Offline-Betrieb braucht der Browser HTTPS (oder `localhost`).
 
