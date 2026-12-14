@@ -2,11 +2,30 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Päckliste</title>
-  <meta http-equiv="refresh" content="0; url=docs/">
-  <link rel="canonical" href="docs/">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Päckliste">
+  <meta name="description" content="Reise-App: Packliste, Wetter, Reisehinweise und Währung">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p>Weiter zur <a href="docs/">Päckliste</a>.</p>
+  <header class="top">
+    <a href="#/" class="brand"><img src="icon.svg" alt="" width="28" height="28"> <span>Päckliste</span></a>
+    <nav>
+      <a href="#/" data-nav="reisen">Reisen</a>
+      <a href="#/personen" data-nav="personen">Personen</a>
+      <a href="#/orte" data-nav="orte">Ziele</a>
+      <a href="#/daten" data-nav="daten">Daten</a>
+    </nav>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

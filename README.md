@@ -1,17 +1,37 @@
-# Päckliste
+# 🧳 Päckliste – Reise-App
 
-Reise-App für die ganze Familie. Pro Reise gibt es eine Übersicht und mehrere Module; die Packliste ist eines davon.
+Packliste, Wetter, Reisehinweise und Währung für jede Reise. Gemeinsame Sachen (Zahnpasta, Reiseapotheke, Adapter …) werden nur einmal eingeplant und einer Person zugeteilt. Ägypten ist als erstes Reiseziel mit Infos dabei, weitere Ziele legst du selbst an.
 
-**Direkt nutzen:** https://murmelbieber.github.io/Urlaubsplaner/
+### 👉 App öffnen: **https://murmelbieber.github.io/Urlaubsplaner/**
 
-Die App läuft komplett im Browser und speichert alle Daten **nur auf dem Gerät**. Sie funktioniert auch offline (zuletzt geladene Wetterdaten, Reisehinweise und Kurse bleiben verfügbar).
+<img src="qr-code.png" alt="QR-Code zur App Päckliste" width="320">
 
-## Als App installieren
-- **iPhone/iPad (Safari):** Seite öffnen → Teilen-Symbol → „Zum Home-Bildschirm“.
-- **Android (Chrome):** Seite öffnen → Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
-- **Computer (Chrome/Edge):** Installieren-Symbol rechts in der Adressleiste.
+Einfach den QR-Code mit der Handykamera scannen.
 
-Unter **Daten** gibt es eine Sicherung zum Herunterladen und Laden (auch zum Übertragen auf ein anderes Gerät).
+## 📲 Als App auf dem Handy installieren
+
+Die App muss nicht aus einem App Store geladen werden. Sie wird direkt aus dem Browser auf den Startbildschirm gelegt und verhält sich dann wie eine normale App (eigenes Symbol, Vollbild, funktioniert offline).
+
+### iPhone / iPad (Safari)
+1. Link oben in **Safari** öffnen (nicht in Chrome oder der WhatsApp/Instagram-Vorschau).
+2. Unten auf **Teilen** tippen (Quadrat mit Pfeil nach oben).
+3. **„Zum Home-Bildschirm“** wählen und auf **Hinzufügen** tippen.
+
+### Android (Chrome)
+1. Link oben in **Chrome** öffnen.
+2. Auf **„📲 App installieren“** in der App tippen, oder im Menü **⋮** auf **„App installieren“** bzw. **„Zum Startbildschirm hinzufügen“**.
+
+### Computer (Chrome / Edge)
+Auf das Installieren-Symbol rechts in der Adressleiste klicken.
+
+### Offline unterwegs
+Beim ersten Öffnen mit Internet speichert die App sich selbst auf dem Gerät. Wenn auf der Startseite „✓ Offline bereit“ steht, funktioniert sie auch ohne Netz. Wetter, Reisehinweise und Kurse zeigen offline den zuletzt geladenen Stand, also die Reise am besten vorher einmal im WLAN öffnen.
+
+### Wo werden meine Reisen gespeichert?
+Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Datenübertragung. Jeder, der die App öffnet, hat seine eigenen Reisen. Unter **Daten** kannst du eine Sicherung herunterladen und auf einem anderen Gerät wieder laden. Wichtig: Auf dem iPhone sind Safari und die installierte App getrennt, nutze am besten nur die installierte App.
+
+### Ohne Installation: eine einzige Datei
+[paeckliste-offline.html](https://murmelbieber.github.io/Urlaubsplaner/paeckliste-offline.html) herunterladen (Rechtsklick → „Speichern unter“) und im Browser öffnen. Läuft ohne Internet und ohne Server.
 
 ## Module
 
@@ -40,28 +60,26 @@ Jeder Ort hat dafür einen Ländercode (z.B. `EG`) und eine Währung (z.B. `EGP`
 10. **Reisedokumente**: Pässe, Visa, Tickets und Buchungsbestätigungen sicher ablegen und mit Mitreisenden teilen. Braucht Anmeldung und verschlüsselte Ablage.
 11. **Reiseplan**: Route mit Zwischenstopps, Verkehrsmitteln (Flug, Zug, Bus, Transfer), Übernachtungen und Hotelreservierungen, verknüpft mit den Dokumenten.
 
-## Aufbau
+## 🛠 Technik
+Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progressive Web App (PWA)**, ausgeliefert über GitHub Pages aus dem Hauptordner von `main`.
 
-- `docs/`: die ganze App (statische Dateien, von GitHub Pages ausgeliefert)
-  - `core.js`: Daten auf dem Gerät (localStorage), Modul-Liste (`MODULES`), Reise-Kopf mit Modul-Navigation
-  - `modules/*.js`: ein Modul pro Datei mit `render(tripId)`; neues Modul dort anlegen, in `MODULES` auf `ready: true` setzen und in `app.js` eintragen
-  - `sources.js`: Abruf, Zwischenspeicher und HTML-Bereinigung für Auswärtiges Amt und Wechselkurse
-  - `sw.js`: Service Worker für Offline-Betrieb; bei Änderungen `VERSION` erhöhen
-  - `seed.json`: mitgelieferte Orte (Start: Ägypten, Hurghada)
-- `server.js`: optionaler Mini-Webserver, falls man die App im Heimnetz statt über GitHub Pages betreiben will
+| Datei | Zweck |
+|---|---|
+| `index.html`, `style.css`, `app.js` | Die App: Startseite, neue Reise, Personen, Reiseziele, Daten |
+| `core.js` | Daten auf dem Gerät (localStorage), Modul-Liste (`MODULES`), Reise-Kopf mit Modul-Navigation |
+| `modules/*.js` | Ein Modul pro Datei mit `render(tripId)`; neues Modul dort anlegen, in `MODULES` auf `ready: true` setzen und in `app.js` eintragen |
+| `logic.js` | Packlisten-Regeln, Wetter (Open-Meteo), Umrechnung |
+| `sources.js` | Auswärtiges Amt und Wechselkurse abrufen, zwischenspeichern, HTML bereinigen |
+| `install.js` | „App installieren“, „Offline bereit“, Teilen mit QR-Code |
+| `seed.json` | Mitgelieferte Reiseziele (Start: Ägypten, Hurghada) |
+| `sw.js` | Service Worker für Offline-Betrieb; bei Änderungen `VERSION` erhöhen |
+| `manifest.webmanifest`, `icon*` | Name, Symbol und Farben der installierten App |
+| `qr-code.png` | QR-Code mit dem App-Link |
+| `paeckliste-offline.html` | Die ganze App in einer Datei, gebaut mit `npm install && npm run build:offline` |
+| `server.js`, `Dockerfile` | Optional: App im Heimnetz selbst ausliefern (`node server.js` oder `docker compose up -d --build`) |
 
-## Herunterladen
-- **Offline-Datei:** [paeckliste-offline.html](https://murmelbieber.github.io/Urlaubsplaner/docs/paeckliste-offline.html) herunterladen (Rechtsklick → „Speichern unter“) und im Browser öffnen. Eine einzige Datei, läuft ohne Internet, ohne Installation und ohne Server. Daten bleiben im Browser auf dem Gerät.
-- **Quellcode als ZIP:** [urlaubsplaner-main.zip](https://github.com/Murmelbieber/urlaubsplaner/archive/refs/heads/main.zip) oder `git clone https://github.com/Murmelbieber/urlaubsplaner.git`
+**Lokal testen:** `node server.js` starten und http://localhost:8080 öffnen. Tests: `npm test`.
 
-Die Offline-Datei wird mit `npm install && npm run build:offline` aus `docs/` neu gebaut.
+**GitHub Pages einrichten:** Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/` (root).
 
-## Selbst betreiben (optional)
-GitHub Pages: Settings → Pages → „Deploy from a branch“, Branch `main`, Ordner `/` (root). Die `index.html` im Hauptordner leitet nach `docs/` weiter; Ordner `/docs` geht genauso.
-Node 20+: `PORT=8080 node server.js` · Docker: `docker compose up -d --build`
-Für Installation und Offline-Betrieb braucht der Browser HTTPS (oder `localhost`).
-
-## Von der Server-Version (v1/v2.0) umziehen
-Auf dem alten Server `http://<server>:8080/api/state` im Browser öffnen und als Datei speichern (oder `db.json` aus dem Datenordner nehmen), dann in der neuen App unter **Daten → Sicherung laden** einlesen.
-
-Tests: `npm test`
+**Von der Server-Version (v1/v2.0) umziehen:** Auf dem alten Server `http://<server>:8080/api/state` öffnen und als Datei speichern, dann in der App unter **Daten → Sicherung laden** einlesen.

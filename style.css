@@ -162,6 +162,15 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 .fx th { color: var(--muted); font-weight: 600; font-size: .85rem; }
 .tips { padding-left: 1.2rem; margin: .4rem 0 0; }
 
+/* Startseite: App installieren, Teilen, Offline */
+.appbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.2rem 0 .6rem; }
+.offline { color: var(--accent); font-weight: 600; font-size: .9rem; }
+.qrdlg { border: 0; border-radius: var(--radius); padding: 1.2rem; max-width: 360px; width: calc(100% - 2rem); text-align: center; background: var(--card); color: var(--ink); }
+.qrdlg::backdrop { background: rgba(0, 0, 0, .45); }
+.qrdlg img { width: 100%; height: auto; border-radius: 10px; }
+.qrdlg h2 { margin: .6rem 0 .2rem; }
+.qrdlg .actions { justify-content: center; }
+[hidden] { display: none !important; }
 #toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, 150%); background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: 10px; transition: transform .25s, opacity .25s; z-index: 10; opacity: 0; visibility: hidden; }
 #toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 

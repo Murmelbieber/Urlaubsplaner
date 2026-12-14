@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildPackingList, summarizeWeather, fetchWeather, dayCount } from '../docs/logic.js';
+import { buildPackingList, summarizeWeather, fetchWeather, dayCount } from '../logic.js';
 
-const seed = JSON.parse(fs.readFileSync(new URL('../docs/seed.json', import.meta.url)));
+const seed = JSON.parse(fs.readFileSync(new URL('../seed.json', import.meta.url)));
 const egypt = seed.destinations[0];
 const hot = [{ date: '2026-12-10', tmax: 24, tmin: 13, rain: 0, uv: 6, wind: 20, source: 'vorhersage' }];
 const people = [{ id: 'a', name: 'A', kind: 'erwachsen' }, { id: 'b', name: 'B', kind: 'erwachsen' }, { id: 'k', name: 'K', kind: 'kind' }];

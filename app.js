@@ -7,6 +7,7 @@ import {
   homeCurrency, setHomeCurrency,
 } from './core.js';
 import { HOME_CURRENCIES } from './countries.js';
+import { appBar, bindAppBar, registerServiceWorker } from './install.js';
 import * as uebersicht from './modules/uebersicht.js';
 import * as packliste from './modules/packliste.js';
 import * as wetter from './modules/wetter.js';
@@ -68,7 +69,9 @@ function renderHome() {
         </div>`}
       ${upcoming.length ? `<ul class="trips">${upcoming.map(row).join('')}</ul>` : trips.length ? '<p class="muted">Keine anstehenden Reisen.</p>' : ''}
     </section>
-    ${past.length ? `<section><h2>Vergangene Reisen</h2><ul class="trips">${past.map(row).join('')}</ul></section>` : ''}`;
+    ${past.length ? `<section><h2>Vergangene Reisen</h2><ul class="trips">${past.map(row).join('')}</ul></section>` : ''}
+    ${appBar()}`;
+  bindAppBar(app);
 }
 
 // ---------- Neue Reise ----------
@@ -398,8 +401,6 @@ function renderData() {
 
 // ---------- Start ----------
 await loadState();
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service Worker:', err));
-}
+registerServiceWorker();
 window.addEventListener('hashchange', route);
 route();

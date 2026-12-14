@@ -1,6 +1,6 @@
 {
   "name": "paeckliste",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Reise-App: Packliste, Wetter, Reisehinweise und Währung pro Reise",
   "type": "module",
   "private": true,
